@@ -1,0 +1,11 @@
+# Artefactos locales de previsualización
+.preview/
+_preview.html
+_frame.html
+
+# Sistema
+.DS_Store
+Thumbs.db
+desktop.ini
+*.log
+.buyer-execution-hooks/

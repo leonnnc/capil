@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#05070d">
+<meta name="description" content="Capil — control inteligente de lavados y tratamiento capilar. Registra cada lavado, sigue tu frecuencia y protege tu progreso.">
+<title>Capil · Control de lavado capilar</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="aurora" aria-hidden="true">
+  <span class="blob blob-a"></span>
+  <span class="blob blob-b"></span>
+  <span class="blob blob-c"></span>
+  <span class="grid-lines"></span>
+</div>
+
+<div class="app" id="app">
+  <aside class="sidebar">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M16 4c5.2 0 8.4 3.6 8.4 8.2 0 3.4-1.9 5.6-3.6 7.6-1.5 1.8-2.4 3.4-2.4 5.6 0 1.6-1 2.6-2.4 2.6s-2.4-1-2.4-2.6c0-2.2-.9-3.8-2.4-5.6C9.5 17.8 7.6 15.6 7.6 12.2 7.6 7.6 10.8 4 16 4Z"/>
+          <path d="M16 9.5v6.2"/>
+        </svg>
+      </span>
+      <span class="brand-text">
+        <strong>Capil</strong>
+        <small>Control capilar</small>
+      </span>
+    </div>
+
+    <nav class="nav" aria-label="Secciones">
+      <button class="nav-item is-active" data-view="home" type="button">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11.2 12 4.6l8 6.6V19a1.4 1.4 0 0 1-1.4 1.4H5.4A1.4 1.4 0 0 1 4 19Z"/><path d="M9.6 20.4v-6h4.8v6"/></svg>
+        <span>Inicio</span>
+      </button>
+      <button class="nav-item" data-view="history" type="button">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6.4h16M4 12h16M4 17.6h10"/><circle cx="19" cy="17.6" r="1.6"/></svg>
+        <span>Historial</span>
+      </button>
+      <button class="nav-item" data-view="progress" type="button">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19V5"/><path d="M4 19h16"/><path d="m7.5 15 3.6-4.4 3 2.4 4.4-6"/></svg>
+        <span>Progreso</span>
+      </button>
+      <button class="nav-item" data-view="settings" type="button">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.1"/><path d="M12 3.4v2.2M12 18.4v2.2M20.6 12h-2.2M5.6 12H3.4M18.1 5.9l-1.6 1.6M7.5 16.5l-1.6 1.6M18.1 18.1l-1.6-1.6M7.5 7.5 5.9 5.9"/></svg>
+        <span>Ajustes</span>
+      </button>
+    </nav>
+
+    <div class="sidebar-foot">
+      <div class="pill-status" id="sidebarStatus">
+        <span class="dot"></span>
+        <span id="sidebarStatusText">Sin registros</span>
+      </div>
+      <p class="tiny">Los datos se guardan en este dispositivo.</p>
+    </div>
+  </aside>
+
+  <main class="main">
+    <header class="topbar">
+      <div class="topbar-title">
+        <p class="eyebrow" id="todayLabel">—</p>
+        <h1 id="viewTitle">Inicio</h1>
+      </div>
+      <div class="topbar-actions">
+        <button class="btn btn-ghost" id="btnQuickWash" type="button">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+          <span class="btn-label">Registrar</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- ================= HOME ================= -->
+    <section class="view is-active" id="view-home" aria-labelledby="viewTitle">
+      <div class="hero">
+        <div class="hero-main">
+          <div class="ring" id="heroRing" role="img" aria-label="Días desde el último lavado">
+            <svg viewBox="0 0 200 200" aria-hidden="true">
+              <defs>
+                <linearGradient id="ringGrad" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0%" stop-color="#22d3ee"/>
+                  <stop offset="55%" stop-color="#6366f1"/>
+                  <stop offset="100%" stop-color="#a855f7"/>
+                </linearGradient>
+              </defs>
+              <circle class="ring-track" cx="100" cy="100" r="86"/>
+              <circle class="ring-progress" id="ringProgress" cx="100" cy="100" r="86"/>
+            </svg>
+            <div class="ring-center">
+              <span class="ring-value" id="ringValue">—</span>
+              <span class="ring-label" id="ringLabel">días</span>
+            </div>
+          </div>
+          <div class="hero-copy">
+            <span class="status-chip" id="heroStatus">Configura tu plan</span>
+            <h2 id="heroTitle">Bienvenido a Capil</h2>
+            <p id="heroText">Registra tu primer lavado para empezar a medir tu frecuencia y proteger el tratamiento.</p>
+            <div class="hero-meta">
+              <div>
+                <span class="meta-k">Último lavado</span>
+                <span class="meta-v" id="lastWashText">—</span>
+              </div>
+              <div>
+                <span class="meta-k">Próximo estimado</span>
+                <span class="meta-v" id="nextWashText">—</span>
+              </div>
+            </div>
+            <div class="hero-actions">
+              <button class="btn btn-primary" data-open-wash="lavado" type="button">Registrar lavado</button>
+              <button class="btn btn-ghost" data-open-wash="tratamiento" type="button">Registrar tratamiento</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="stat-grid">
+        <article class="card stat">
+          <span class="stat-k">Adherencia</span>
+          <strong class="stat-v" id="statAdherence">—</strong>
+          <span class="stat-note" id="statAdherenceNote">Sin datos suficientes</span>
+        </article>
+        <article class="card stat">
+          <span class="stat-k">Promedio entre lavados</span>
+          <strong class="stat-v" id="statAvg">—</strong>
+          <span class="stat-note" id="statAvgNote">Objetivo: — días</span>
+        </article>
+        <article class="card stat">
+          <span class="stat-k">Lavados · 30 días</span>
+          <strong class="stat-v" id="statMonth">0</strong>
+          <span class="stat-note" id="statMonthNote">Sin registros</span>
+        </article>
+        <article class="card stat">
+          <span class="stat-k">Tratamiento</span>
+          <strong class="stat-v" id="statTreatment">—</strong>
+          <span class="stat-note" id="statTreatmentNote">Sin plan definido</span>
+        </article>
+      </div>
+
+      <div class="two-col">
+        <section class="card panel">
+          <header class="panel-head">
+            <h3>Plan de cuidado</h3>
+            <span class="panel-tag" id="planTag">Hoy</span>
+          </header>
+          <ul class="checklist" id="planList"></ul>
+        </section>
+
+        <section class="card panel">
+          <header class="panel-head">
+            <h3>Actividad reciente</h3>
+            <button class="link-btn" data-view-target="history" type="button">Ver todo</button>
+          </header>
+          <div class="mini-list" id="recentList"></div>
+        </section>
+      </div>
+    </section>
+
+    <!-- ================= HISTORY ================= -->
+    <section class="view" id="view-history" aria-labelledby="viewTitle">
+      <div class="filter-row" role="tablist" aria-label="Filtrar registros">
+        <button class="chip is-active" data-filter="all" role="tab" aria-selected="true" type="button">Todo</button>
+        <button class="chip" data-filter="lavado" role="tab" aria-selected="false" type="button">Lavados</button>
+        <button class="chip" data-filter="tratamiento" role="tab" aria-selected="false" type="button">Tratamientos</button>
+      </div>
+      <div class="timeline" id="timeline"></div>
+    </section>
+
+    <!-- ================= PROGRESS ================= -->
+    <section class="view" id="view-progress" aria-labelledby="viewTitle">
+      <section class="card panel">
+        <header class="panel-head">
+          <h3>Intervalo entre lavados</h3>
+          <span class="panel-tag" id="chartTag">Últimos 10</span>
+        </header>
+        <div class="chart-wrap" id="chartWrap"></div>
+        <div class="legend">
+          <span><i class="sw sw-accent"></i> Días reales</span>
+          <span><i class="sw sw-target"></i> Objetivo</span>
+        </div>
+      </section>
+
+      <div class="stat-grid">
+        <article class="card stat">
+          <span class="stat-k">Racha en objetivo</span>
+          <strong class="stat-v" id="statStreak">0</strong>
+          <span class="stat-note">Lavados consecutivos a tiempo</span>
+        </article>
+        <article class="card stat">
+          <span class="stat-k">Cuero cabelludo</span>
+          <strong class="stat-v" id="statScalp">—</strong>
+          <span class="stat-note">Promedio de confort (1–5)</span>
+        </article>
+        <article class="card stat">
+          <span class="stat-k">Caída percibida</span>
+          <strong class="stat-v" id="statShed">—</strong>
+          <span class="stat-note">Promedio (1–3)</span>
+        </article>
+        <article class="card stat">
+          <span class="stat-k">Total registros</span>
+          <strong class="stat-v" id="statTotal">0</strong>
+          <span class="stat-note" id="statTotalNote">Desde el inicio</span>
+        </article>
+      </div>
+
+      <div class="two-col">
+        <section class="card panel">
+          <header class="panel-head"><h3>Distribución por tipo</h3></header>
+          <div class="bars" id="typeBars"></div>
+        </section>
+        <section class="card panel">
+          <header class="panel-head"><h3>Últimos 28 días</h3></header>
+          <div class="heat" id="heat"></div>
+          <div class="legend">
+            <span><i class="sw sw-day-wash"></i> Lavado</span>
+            <span><i class="sw sw-day-treatment"></i> Tratamiento</span>
+            <span><i class="sw sw-day-none"></i> Sin registro</span>
+          </div>
+        </section>
+      </div>
+    </section>
+
+    <!-- ================= SETTINGS ================= -->
+    <section class="view" id="view-settings" aria-labelledby="viewTitle">
+      <section class="card panel">
+        <header class="panel-head">
+          <h3>Tu plan</h3>
+          <span class="panel-tag">Se guarda localmente</span>
+        </header>
+        <form class="form-grid" id="profileForm" novalidate>
+          <label class="field">
+            <span>Nombre</span>
+            <input type="text" id="pName" placeholder="Tu nombre" autocomplete="given-name">
+          </label>
+          <label class="field">
+            <span>Frecuencia objetivo (días)</span>
+            <input type="number" id="pInterval" min="1" max="30" step="1" placeholder="3" inputmode="numeric">
+          </label>
+          <label class="field">
+            <span>Tipo de tratamiento</span>
+            <input type="text" id="pTreatment" placeholder="Ej. queratina, hidratación profunda">
+          </label>
+          <label class="field">
+            <span>Inicio del tratamiento</span>
+            <input type="date" id="pStart">
+          </label>
+          <label class="field">
+            <span>Duración (semanas)</span>
+            <input type="number" id="pWeeks" min="1" max="104" step="1" placeholder="8" inputmode="numeric">
+          </label>
+          <label class="field">
+            <span>Sesiones de tratamiento por semana</span>
+            <input type="number" id="pSessions" min="0" max="7" step="1" placeholder="1" inputmode="numeric">
+          </label>
+          <div class="form-actions">
+            <button class="btn btn-primary" type="submit">Guardar plan</button>
+          </div>
+        </form>
+      </section>
+
+      <section class="card panel">
+        <header class="panel-head"><h3>Datos</h3></header>
+        <p class="panel-text">Copia de seguridad de tus registros en formato JSON.</p>
+        <div class="row-actions">
+          <button class="btn btn-ghost" id="btnExport" type="button">Exportar</button>
+          <button class="btn btn-ghost" id="btnImport" type="button">Importar</button>
+          <button class="btn btn-danger" id="btnWipe" type="button">Borrar todo</button>
+          <input type="file" id="importFile" accept="application/json,.json" hidden>
+        </div>
+      </section>
+
+      <section class="card panel about">
+        <header class="panel-head"><h3>Acerca de Capil</h3></header>
+        <p class="panel-text">Capil es una aplicación local-first: funciona sin conexión, sin cuentas y sin servidores. Tus registros viven únicamente en este navegador.</p>
+        <p class="panel-text tiny">No sustituye la valoración de un dermatólogo o tricólogo. Úsala como bitácora para conversar mejor con tu especialista.</p>
+      </section>
+    </section>
+  </main>
+
+  <nav class="tabbar" aria-label="Navegación principal">
+    <button class="tab is-active" data-view="home" type="button">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11.2 12 4.6l8 6.6V19a1.4 1.4 0 0 1-1.4 1.4H5.4A1.4 1.4 0 0 1 4 19Z"/></svg>
+      <span>Inicio</span>
+    </button>
+    <button class="tab" data-view="history" type="button">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6.4h16M4 12h16M4 17.6h10"/></svg>
+      <span>Historial</span>
+    </button>
+    <button class="tab tab-add" data-open-wash="lavado" type="button" aria-label="Registrar lavado">
+      <span class="tab-add-btn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></span>
+    </button>
+    <button class="tab" data-view="progress" type="button">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19V5M4 19h16"/><path d="m7.5 15 3.6-4.4 3 2.4 4.4-6"/></svg>
+      <span>Progreso</span>
+    </button>
+    <button class="tab" data-view="settings" type="button">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.1"/><path d="M12 3.4v2.2M12 18.4v2.2M20.6 12h-2.2M5.6 12H3.4"/></svg>
+      <span>Ajustes</span>
+    </button>
+  </nav>
+</div>
+
+<!-- ================= MODAL ================= -->
+<div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle" hidden>
+  <div class="modal-backdrop" data-close-modal></div>
+  <div class="modal-card" role="document">
+    <header class="modal-head">
+      <div>
+        <p class="eyebrow" id="modalEyebrow">Nuevo registro</p>
+        <h2 id="modalTitle">Registrar lavado</h2>
+      </div>
+      <button class="icon-btn" data-close-modal type="button" aria-label="Cerrar">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>
+      </button>
+    </header>
+
+    <form class="modal-body" id="entryForm" novalidate>
+      <input type="hidden" id="entryId">
+      <div class="seg" role="radiogroup" aria-label="Tipo de registro">
+        <button class="seg-btn is-active" type="button" data-kind="lavado" role="radio" aria-checked="true">Lavado</button>
+        <button class="seg-btn" type="button" data-kind="tratamiento" role="radio" aria-checked="false">Tratamiento</button>
+      </div>
+
+      <div class="form-grid">
+        <label class="field">
+          <span>Fecha y hora</span>
+          <input type="datetime-local" id="entryDate" required>
+        </label>
+
+        <label class="field" id="fieldWashType">
+          <span>Tipo de lavado</span>
+          <select id="entryWashType">
+            <option value="Completo">Completo (shampoo + acond.)</option>
+            <option value="Co-wash">Co-wash</option>
+            <option value="Solo aclarado">Solo aclarado</option>
+            <option value="Post-tratamiento">Post-tratamiento</option>
+          </select>
+        </label>
+
+        <label class="field" id="fieldTreatType">
+          <span>Tipo de tratamiento</span>
+          <select id="entryTreatType">
+            <option value="Hidratación">Hidratación</option>
+            <option value="Nutrición">Nutrición</option>
+            <option value="Reconstrucción">Reconstrucción</option>
+            <option value="Queratina">Queratina</option>
+            <option value="Otro">Otro</option>
+          </select>
+        </label>
+
+        <label class="field" id="fieldTemp">
+          <span>Temperatura del agua</span>
+          <select id="entryTemp">
+            <option value="Tibia">Tibia</option>
+            <option value="Fría">Fría</option>
+            <option value="Caliente">Caliente</option>
+          </select>
+        </label>
+
+        <label class="field">
+          <span>Confort del cuero cabelludo</span>
+          <select id="entryScalp">
+            <option value="5">5 · Excelente</option>
+            <option value="4" selected>4 · Bien</option>
+            <option value="3">3 · Normal</option>
+            <option value="2">2 · Irritado</option>
+            <option value="1">1 · Muy irritado</option>
+          </select>
+        </label>
+
+        <label class="field" id="fieldShed">
+          <span>Caída percibida</span>
+          <select id="entryShed">
+            <option value="1" selected>1 · Poca</option>
+            <option value="2">2 · Moderada</option>
+            <option value="3">3 · Alta</option>
+          </select>
+        </label>
+
+        <label class="field field-full">
+          <span>Productos usados</span>
+          <input type="text" id="entryProducts" placeholder="Sepáralos con comas" autocomplete="off">
+        </label>
+
+        <label class="field field-full">
+          <span>Notas</span>
+          <textarea id="entryNotes" rows="3" placeholder="Sensaciones, resultados, cambios…"></textarea>
+        </label>
+      </div>
+
+      <footer class="modal-foot">
+        <button class="btn btn-danger-ghost" id="btnDeleteEntry" type="button" hidden>Eliminar</button>
+        <div class="spacer"></div>
+        <button class="btn btn-ghost" data-close-modal type="button">Cancelar</button>
+        <button class="btn btn-primary" type="submit">Guardar</button>
+      </footer>
+    </form>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="app.js"></script>
+</body>
+</html>

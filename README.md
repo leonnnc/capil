@@ -4,6 +4,14 @@ Bitácora de lavado capilar para quienes siguen un tratamiento. Registra cada la
 
 Aplicación web estática: HTML5 + CSS3 + JavaScript (sin frameworks, sin dependencias).
 
+## Vista previa
+
+| Escritorio | Progreso |
+| --- | --- |
+| ![Panel de inicio](docs/preview-home.png) | ![Estadísticas](docs/preview-progress.png) |
+
+![Vista móvil](docs/preview-mobile.png)
+
 ## Funcionalidades
 
 - **Panel de inicio** con anillo de días transcurridos desde el último lavado, estado del ciclo (en rango / próximo / atrasado) y próximo lavado estimado.
